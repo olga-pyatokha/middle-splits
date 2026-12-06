@@ -4,15 +4,36 @@ import { supabase } from '../lib/supabase';
 
 // rest = seconds of rest between sets. Time estimates are computed from sets, reps/holds and rest
 // (see estimateSeconds) instead of a hand-entered "minutes" number.
+// sides: true → sets alternate left/right (sets counts both sides). gentle: true → OK on recovery days.
 const EXERCISES = [
-  { name: 'Quadruped rock-backs', sets: 2, reps: 8, hold_seconds: null, rest: 15, focus: 'mobility', cue: 'Move gently through a comfortable range.' },
-  { name: 'Adductor rock-backs', sets: 2, reps: 8, hold_seconds: null, rest: 15, focus: 'middle', cue: 'Extend one leg to the side; rock back without forcing range.' },
-  { name: 'Frog stretch', sets: 2, reps: null, hold_seconds: 30, rest: 15, focus: 'middle', cue: 'Support your weight and stay in a comfortable stretch.' },
-  { name: 'Supported middle split hold', sets: 2, reps: null, hold_seconds: 20, rest: 20, focus: 'middle', cue: 'Use blocks or hands for support; maintain control.' },
-  { name: 'Elevated pancake good mornings', sets: 2, reps: 8, hold_seconds: null, rest: 20, focus: 'pancake', cue: 'Hinge from the hips; sit on a block if helpful.' },
-  { name: 'Seated pancake hold', sets: 2, reps: null, hold_seconds: 30, rest: 15, focus: 'pancake', cue: 'Keep a comfortable forward hinge rather than rounding to reach farther.' },
-  { name: 'Seated straddle compression lifts', sets: 2, reps: 5, hold_seconds: null, rest: 30, secPerRep: 5, focus: 'strength', cue: 'Use support, stop before cramping; note left/right differences.' },
-  { name: 'Wide-stance lateral weight shifts', sets: 2, reps: 6, hold_seconds: null, rest: 20, focus: 'strength', cue: 'Move slowly and keep the range comfortable.' }
+  { name: 'Quadruped rock-backs', sets: 2, reps: 8, hold_seconds: null, rest: 15, focus: 'mobility', gentle: true, how: 'Warm-up · on hands and both knees',
+    cue: 'Hands under shoulders, knees under hips. Slowly sit your hips back toward your heels, then return. Move gently through a comfortable range.' },
+  { name: 'Butterfly stretch', sets: 2, reps: null, hold_seconds: 30, rest: 15, focus: 'mobility', gentle: true, how: 'Seated · soles of the feet together',
+    cue: 'Sit tall with the soles of your feet together. Let your knees drop toward the floor without pushing them down.' },
+  { name: 'Half-kneeling hip flexor stretch', sets: 2, reps: null, hold_seconds: 30, rest: 10, sides: true, focus: 'mobility', gentle: true, how: 'One knee down, other foot forward',
+    cue: 'Kneel on one knee with the other foot in front. Tuck your tailbone and shift forward until you feel the front of the down-leg hip.' },
+  { name: 'Adductor rock-backs', sets: 4, reps: 8, hold_seconds: null, rest: 10, sides: true, focus: 'middle', how: 'On hands and one knee · other leg straight out to the side',
+    cue: 'From hands and knees, straighten one leg out to the side, foot flat. Rock your hips back toward the bent-knee heel, then forward. Do not force range.' },
+  { name: 'Frog stretch', sets: 2, reps: null, hold_seconds: 30, rest: 15, focus: 'middle', gentle: true, how: 'On forearms · knees wide, shins parallel',
+    cue: 'On forearms, slide your knees wide with shins parallel and ankles in line with knees. Support your weight and stay in a comfortable stretch.' },
+  { name: 'Side lunge stretch', sets: 4, reps: null, hold_seconds: 20, rest: 10, sides: true, focus: 'middle', gentle: true, how: 'Standing wide · bend one knee, other leg straight',
+    cue: 'Stand wide, toes slightly out. Bend one knee and sit your hips toward it while the other leg stays straight. Hands on the floor or a block for support.' },
+  { name: 'Supported middle split hold', sets: 3, reps: null, hold_seconds: 20, rest: 20, focus: 'middle', how: 'Legs wide · hands or blocks supporting you',
+    cue: 'Slide your feet wide, toes up or forward. Keep hands or blocks under you so you control the depth. Stop at a strong but comfortable stretch.' },
+  { name: 'Elevated pancake good mornings', sets: 2, reps: 8, hold_seconds: null, rest: 20, focus: 'pancake', how: 'Seated on a block · legs wide',
+    cue: 'Sit on a block with legs wide. Keep a long spine and hinge forward from the hips, then come back up. Slow and controlled.' },
+  { name: 'Seated pancake hold', sets: 2, reps: null, hold_seconds: 30, rest: 15, focus: 'pancake', gentle: true, how: 'Seated · legs wide, fold forward',
+    cue: 'Sit with legs wide. Hinge forward from the hips with a long spine rather than rounding to reach farther.' },
+  { name: 'Standing straddle forward fold', sets: 2, reps: null, hold_seconds: 30, rest: 15, focus: 'pancake', gentle: true, how: 'Standing · feet wide, fold down',
+    cue: 'Stand with feet wide and parallel. Hinge at the hips and let your torso hang, hands on the floor or blocks. Soft knees are fine.' },
+  { name: 'Seated straddle side reach', sets: 4, reps: null, hold_seconds: 20, rest: 10, sides: true, focus: 'pancake', gentle: true, how: 'Seated wide · reach over toward one leg',
+    cue: 'Sit with legs wide. Reach one arm overhead and lean sideways toward the opposite leg. Keep your chest facing forward.' },
+  { name: 'Horse stance hold', sets: 2, reps: null, hold_seconds: 30, rest: 30, focus: 'strength', how: 'Standing wide · thighs working',
+    cue: 'Stand wide, toes turned out. Sit your hips down to a comfortable depth with knees tracking over your toes. Keep your chest up.' },
+  { name: 'Seated straddle compression lifts', sets: 2, reps: 5, hold_seconds: null, rest: 30, secPerRep: 5, focus: 'strength', how: 'Seated wide · lift one leg at a time',
+    cue: 'Sit with legs wide and hands on the floor beside you. Lift one heel slightly off the floor, then lower. Stop before cramping.' },
+  { name: 'Wide-stance lateral weight shifts', sets: 2, reps: 6, hold_seconds: null, rest: 20, focus: 'strength', how: 'Standing wide · shift side to side',
+    cue: 'Stand wide. Slowly shift your weight over one bent knee, then the other. Keep the range comfortable.' }
 ];
 const SEC_PER_REP = 4;        // average pace for a controlled rep
 const PREP_SECONDS = 5;       // "get into position" countdown before the first hold
@@ -25,7 +46,12 @@ function estimateSeconds(e) {
 }
 function fmtClock(sec) { const s = Math.max(0, Math.ceil(sec)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function fmtMinutes(sec) { const m = Math.round(sec / 30) / 2; return (m < 1 ? '<1' : String(m).replace('.5', '½')) + ' min'; }
-function doseLabel(e) { return e.sets + ' × ' + (e.hold_seconds != null ? e.hold_seconds + 's hold' : e.reps + ' reps'); }
+function doseLabel(e) {
+  const n = e.sides ? Math.max(1, e.sets / 2) : e.sets;
+  return n + ' × ' + (e.hold_seconds != null ? e.hold_seconds + 's' : e.reps + ' reps') + (e.sides ? ' each side' : e.hold_seconds != null ? ' hold' : '');
+}
+function setName(e, i) { return e.sides ? (i % 2 === 0 ? 'Left' : 'Right') + (e.sets > 2 ? ' ' + (Math.floor(i / 2) + 1) : '') : 'Set ' + (i + 1); }
+function sideForSet(e, setNo) { return e.sides ? (setNo % 2 === 1 ? 'left' : 'right') : 'both'; }
 function dateKey(d) { return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }
 
 // The schedule is a rotation that advances each time you finish a workout — not tied to weekdays.
@@ -44,7 +70,7 @@ function nextRotation(sessions) {
   return done.length % ROTATION.length; // sessions from before the rotation existed
 }
 
-const MINUTE_OPTIONS = ['5', '15', '30'];
+const MINUTE_OPTIONS = ['10', '15', '25'];
 function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
 function shortDay(key) { return new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' }); }
 function stepMinutes(m, delta) { const i = MINUTE_OPTIONS.indexOf(m); return MINUTE_OPTIONS[Math.max(0, Math.min(MINUTE_OPTIONS.length - 1, i + delta))]; }
@@ -53,7 +79,7 @@ function planFromHistory(sessions, goalDays, goalMinutes, todayKey) {
   const done = sessions.filter(s => s.completed);
   const dates = [...new Set(done.map(s => s.session_date))].sort().reverse();
   const perSession = Math.max(5, (goalMinutes || 60) / Math.max(1, goalDays || 3));
-  const baseMinutes = perSession >= 22 ? '30' : perSession >= 9 ? '15' : '5';
+  const baseMinutes = perSession >= 22 ? '25' : '15';
   if (!dates.length) return { rot: 0, minutes: baseMinutes, reason: 'First workout: starting with middle splits.' };
   const last = dates[0];
   const daysSince = daysBetween(last, todayKey);
@@ -69,8 +95,8 @@ function planFromHistory(sessions, goalDays, goalMinutes, todayKey) {
     rot = ROTATION.indexOf('recovery');
     why = streak + ' days in a row, so today is an easier recovery day.';
   } else if (daysSince >= 8) {
-    rot = ROTATION.indexOf('mixed'); minutes = stepMinutes(baseMinutes, -1);
-    why = 'Welcome back! A shorter mixed session to ease back in.';
+    rot = ROTATION.indexOf('mixed'); minutes = '10';
+    why = 'Welcome back! A gentler 10-minute mixed session to ease back in.';
   } else if (daysSince >= 2 && isRecovery(rot)) {
     rot = (rot + 1) % ROTATION.length;
     why = 'You’ve already rested, so the recovery day is skipped.';
@@ -128,6 +154,12 @@ const EXERCISE_POSES = {
   'Elevated pancake good mornings': { body:[87,43,117,73], limbs:[[117,73,25,96],[117,73,173,96],[91,49,115,84],[91,49,135,79]], head:[77,33] },
   'Seated pancake hold': { body:[92,43,120,76], limbs:[[120,76,23,96],[120,76,175,96],[99,51,136,87],[99,51,146,84]], head:[81,33] },
   'Seated straddle compression lifts': { body:[90,32,90,70], limbs:[[90,70,23,82],[90,70,158,82],[90,42,65,69],[90,42,114,69]], head:[90,18] },
+  'Butterfly stretch': { body:[90,40,90,76], limbs:[[90,76,50,80],[90,76,130,80],[50,80,86,93],[130,80,94,93],[90,52,84,88],[90,52,96,88]], head:[90,27] },
+  'Half-kneeling hip flexor stretch': { body:[84,34,88,66], limbs:[[88,66,122,66],[122,66,124,97],[88,66,68,97],[68,97,38,97],[86,46,100,64]], head:[83,21] },
+  'Side lunge stretch': { body:[64,36,74,68], limbs:[[74,68,52,80],[52,80,50,97],[74,68,160,97],[68,48,58,95]], head:[61,23] },
+  'Standing straddle forward fold': { body:[90,55,90,80], limbs:[[90,55,45,97],[90,55,135,97],[90,64,80,96],[90,64,100,96]], head:[90,88] },
+  'Seated straddle side reach': { body:[90,82,106,50], limbs:[[90,82,20,96],[90,82,160,96],[103,58,145,40],[96,68,74,86]], head:[113,38] },
+  'Horse stance hold': { body:[90,28,90,60], limbs:[[90,60,55,68],[90,60,125,68],[55,68,50,97],[125,68,130,97],[90,40,72,54],[90,40,108,54]], head:[90,15] },
   'Wide-stance lateral weight shifts': { body:[90,30,76,66], limbs:[[76,66,25,93],[76,66,158,93],[85,42,53,59],[85,42,119,56]], head:[90,17] }
 };
 function ExercisePicture({name}) {
@@ -172,18 +204,25 @@ function buildWorkout(minutes, focusIndex, sessions, logs, activeId) {
   const todayKey = dateKey(new Date());
   const recentSessions = sessions.filter(s => s.completed && s.id !== activeId && (new Date(todayKey + 'T12:00:00') - new Date(s.session_date + 'T12:00:00')) / 86400000 <= 2);
   const recentNames = new Set(logs.filter(l => recentSessions.some(s => s.id === l.session_id)).map(l => l.exercise_name));
-  const order = focus === 'recovery' ? ['mobility', 'pancake'] :
+  const order = focus === 'recovery' ? ['mobility', 'middle', 'pancake'] :
     focus === 'middle' ? ['mobility', 'middle', 'strength', 'pancake'] :
     focus === 'pancake' ? ['mobility', 'pancake', 'strength', 'middle'] :
     ['mobility', 'middle', 'pancake', 'strength'];
-  const candidates = EXERCISES.filter(e => focus !== 'recovery' || e.focus === 'mobility' || e.name === 'Seated pancake hold')
+  // recovery = gentle mobility plus easy holds
+  const candidates = EXERCISES.filter(e => focus !== 'recovery' || e.gentle)
     .sort((a, b) => order.indexOf(a.focus) - order.indexOf(b.focus) || Number(recentNames.has(a.name)) - Number(recentNames.has(b.name)));
   const selected = [];
-  let remaining = Number(minutes) * 60;
+  const target = Math.max(10, Number(minutes) || 15) * 60;
+  let remaining = target;
   for (const e of candidates) {
     const cost = estimateSeconds(e);
-    if (cost > remaining) continue;
+    if (cost > remaining + 60) continue; // a little over is fine; never end well under the target
     selected.push(e); remaining -= cost;
+  }
+  // Top up to the 10-minute minimum with anything gentle that's left.
+  for (const e of EXERCISES) {
+    if (target - remaining >= 600) break;
+    if (!selected.includes(e) && (e.gentle || focus !== 'recovery')) { selected.push(e); remaining -= estimateSeconds(e); }
   }
   return { focus, label: FOCUS_LABEL[focus], exercises: selected };
 }
@@ -272,33 +311,33 @@ function Player({ item, position, total, initialDone, next, message, finishing, 
 
   return <div className={'player phase-' + phase} role="dialog" aria-modal="true" aria-label={item.name}>
     <header className="player-top">
-      <button className="player-close" onClick={onClose} aria-label="Back to exercise list">✕</button>
+      <button className="player-close" onClick={onClose} aria-label="Show all exercises">☰ All</button>
       <span>Exercise {position} of {total}</span>
       <span className="player-est">~{fmtMinutes(estimateSeconds(item))}</span>
     </header>
     <div className="player-body">
       <h2>{item.name}</h2>
-      <p className="player-dose">{doseLabel(item)}{item.sets > 1 ? ' · ' + (item.rest || 15) + 's rest between sets' : ''}</p>
+      {item.how && <p className="player-how">{item.how}</p>}
+      <p className="player-dose">{doseLabel(item)}{item.sets > 1 ? ' · ' + (item.rest || 15) + 's rest ' + (item.sides ? 'between sides' : 'between sets') : ''}</p>
       <div className="set-dots" aria-label={done + ' of ' + item.sets + ' sets done'}>
-        {Array.from({ length: item.sets }, (_, i) => <span key={i} className={i < done ? 'done' : (i === done && phase !== 'complete' ? 'current' : '')}>{i < done ? '✓' : 'Set ' + (i + 1)}</span>)}
+        {Array.from({ length: item.sets }, (_, i) => <span key={i} className={i < done ? 'done' : (i === done && phase !== 'complete' ? 'current' : '')}>{i < done ? '✓ ' : ''}{setName(item, i)}</span>)}
       </div>
 
-      {phase === 'ready' && <>
+      {phase === 'ready' && <p className="player-hint">{isHold
+        ? 'Tap start, then you get ' + PREP_SECONDS + 's to get into position. Sets log themselves and rest starts automatically.'
+        : 'Do your reps at your own pace, then tap done. Rest starts automatically.'}</p>}
+      {phase === 'prep' && <TimerRing leftMs={leftMs} duration={duration} label="Get into position" sub={setName(item, done)} />}
+      {phase === 'work' && isHold && <TimerRing leftMs={leftMs} duration={duration} label={pausedLeft != null ? 'Paused' : 'Hold'} sub={setName(item, done)} />}
+      {phase === 'work' && !isHold && <div className="rep-target"><strong>{item.reps}</strong><span>reps · {setName(item, done).toLowerCase()}</span></div>}
+      {phase === 'rest' && <TimerRing leftMs={leftMs} duration={duration}
+        label={pausedLeft != null ? 'Paused' : item.sides && done % 2 === 1 ? 'Switch sides' : 'Rest'} sub={'Next: ' + setName(item, done)} />}
+      {phase !== 'complete' && <div className={'howto' + (phase === 'ready' ? '' : ' compact')}>
         <ExercisePicture name={item.name} />
         <p className="player-cue">{item.cue}</p>
-        {isHold && <p className="player-hint">Tap start, then you get {PREP_SECONDS}s to get into position. Sets log themselves and rest starts automatically.</p>}
-        {!isHold && <p className="player-hint">Do your reps at your own pace, then tap done. Rest starts automatically.</p>}
-      </>}
-      {phase === 'prep' && <TimerRing leftMs={leftMs} duration={duration} label="Get into position" sub={'Set ' + (done + 1) + ' of ' + item.sets} />}
-      {phase === 'work' && isHold && <TimerRing leftMs={leftMs} duration={duration} label={pausedLeft != null ? 'Paused' : 'Hold'} sub={'Set ' + (done + 1) + ' of ' + item.sets} />}
-      {phase === 'work' && !isHold && <div className="rep-target"><strong>{item.reps}</strong><span>reps · set {done + 1} of {item.sets}</span><p className="player-cue">{item.cue}</p></div>}
-      {phase === 'rest' && <>
-        <TimerRing leftMs={leftMs} duration={duration} label={pausedLeft != null ? 'Paused' : 'Rest'} sub={'Next: set ' + (done + 1) + ' of ' + item.sets} />
-        <p className="player-hint">{isHold ? 'The next hold starts on its own when rest ends — listen for the beeps.' : 'Get ready for your next set.'}</p>
-      </>}
+      </div>}
       {phase === 'complete' && <div className="complete-card">
         <div className="complete-check">✓</div>
-        <h3>{item.sets} sets logged</h3>
+        <h3>{item.sides ? 'Both sides' : item.sets + ' sets'} logged</h3>
         <p className="player-hint">How did it feel? (optional)</p>
         <div className="chip-row">{[['Easy', 3], ['Good', 5], ['Hard', 8]].map(([label, value]) =>
           <button key={label} className={'chip' + (rating === value ? ' selected' : '')} onClick={() => rate(value)}>{label}</button>)}</div>
@@ -483,7 +522,7 @@ export default function Home() {
   async function logSet(item, setNo, heldSeconds) {
     if (!activeSession) return;
     const { data, error } = await supabase.from('exercise_logs').insert({
-      user_id: user.id, session_id: activeSession.id, exercise_name: item.name, side: 'both', sets: 1,
+      user_id: user.id, session_id: activeSession.id, exercise_name: item.name, side: sideForSet(item, setNo), sets: 1,
       reps: item.reps ?? null, hold_seconds: heldSeconds ?? item.hold_seconds ?? null, difficulty: null, notes: '[Set ' + setNo + ']'
     }).select('id,session_id,exercise_name,side,sets,reps,hold_seconds,difficulty,notes,created_at').single();
     if (error) setMessage('Set ' + setNo + ' did not save: ' + error.message);
@@ -523,7 +562,7 @@ export default function Home() {
 
   async function startWorkout(openName) {
     if (saving) return;
-    if (activeSession) { setScreen('session'); setSessionStage('exercises'); if (openName) { unlockAudio(); setPlayerName(openName); } return; }
+    if (activeSession) { setScreen('session'); setSessionStage('exercises'); const target = openName || nextUndone?.name; if (target) { unlockAudio(); setPlayerName(target); } return; }
     unlockAudio();
     setSaving(true); setMessage('');
     const { data, error } = await supabase.from('sessions').insert({
@@ -534,7 +573,7 @@ export default function Home() {
     else {
       setSessions(current => [data, ...current]); setActiveSession(data); setFocusOverride(null); setMinutesOverride(null); setShowPlanOptions(false);
       setScreen('session'); setSessionStage('exercises');
-      if (openName) setPlayerName(openName);
+      setPlayerName(openName || workoutItems[0]?.name || null);
       window.scrollTo?.({ top: 0 });
     }
     setSaving(false);
@@ -633,7 +672,7 @@ export default function Home() {
     })}
   </div>;
   const timePicker = !activeSession && <div className="chip-row" role="group" aria-label="Time available">
-    {[['5', 'Quick · 5'], ['15', 'Regular · 15'], ['30', 'Long · 30']].map(([v, label]) =>
+    {[['10', 'Quick · 10'], ['15', 'Regular · 15'], ['25', 'Long · 25']].map(([v, label]) =>
       <button key={v} className={'chip' + (workoutMinutes === v ? ' selected' : '')} onClick={() => setMinutesOverride(v === autoPlan.minutes ? null : v)}>{label} min</button>)}
   </div>;
 
